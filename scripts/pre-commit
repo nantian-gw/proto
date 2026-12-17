@@ -11,7 +11,19 @@ echo "→ proto files staged, running make generate via buf..."
 export PATH="$HOME/go/bin:$PATH"
 make generate
 
-# If .pb.go files changed, stage them
-git add gateway/control/v1/control.pb.go gateway/control/v1/control_grpc.pb.go
+for umbrella in gateway/control/v1/control.pb.go gateway/control/v1/control_grpc.pb.go; do
+    if [ -e "$umbrella" ]; then
+        echo "✗ $umbrella should not exist after make generate" >&2
+        exit 1
+    fi
+done
+
+generated_count=$(find gateway/control/v1 -maxdepth 1 -name '*.pb.go' -type f | wc -l)
+if [ "$generated_count" -eq 0 ]; then
+    echo "✗ ERROR: no generated .pb.go files found under gateway/control/v1 after make generate" >&2
+    exit 1
+fi
+
+git add -A -- 'gateway/control/v1/*.pb.go'
 
 echo "✓ generated code staged"

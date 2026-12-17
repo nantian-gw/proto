@@ -43,15 +43,21 @@ jobs:
       - name: Breaking change check
         if: github.event_name == 'pull_request'
         run: buf breaking --against "https://github.com/${{ github.repository }}.git#branch=main"
-      - name: Buf generate
-        run: buf generate
+      - name: Generate proto code
+        run: make generate
       - name: Check generated code is up to date
         run: |
-          if ! git diff --exit-code -- 'gateway/control/v1/*.pb.go' 'gateway/control/v1/*_grpc.pb.go'; then
-            echo "::error::Generated .pb.go files are out of date. Run 'buf generate' or 'make generate' locally and push the changes."
+          if [ -f gateway/control/v1/control.pb.go ] || [ -f gateway/control/v1/control_grpc.pb.go ]; then
+            echo "::error::Umbrella generated files must not exist: control.pb.go / control_grpc.pb.go"
+            exit 1
+          fi
+          status="$(git status --porcelain -- gateway/control/v1)"
+          if [ -n "$status" ]; then
+            echo "::error::Generated .pb.go files are out of date. Run 'make generate' locally and commit the generated files."
             echo ""
             echo "Changes detected:"
-            git diff --stat -- 'gateway/control/v1/*.pb.go' 'gateway/control/v1/*_grpc.pb.go'
+            echo "$status"
+            git diff --stat -- gateway/control/v1
             exit 1
           fi
           echo "Generated code is up to date."
