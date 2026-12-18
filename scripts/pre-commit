@@ -18,8 +18,14 @@ for umbrella in gateway/control/v1/control.pb.go gateway/control/v1/control_grpc
     fi
 done
 
-generated_count=$(find gateway/control/v1 -maxdepth 1 -name '*.pb.go' -type f | wc -l)
-if [ "$generated_count" -eq 0 ]; then
+has_generated=0
+for file in gateway/control/v1/*.pb.go; do
+    if [ -f "$file" ]; then
+        has_generated=1
+        break
+    fi
+done
+if [ "$has_generated" -eq 0 ]; then
     echo "✗ ERROR: no generated .pb.go files found under gateway/control/v1 after make generate" >&2
     exit 1
 fi

@@ -46,6 +46,17 @@ jobs:
             echo "::error::Umbrella generated files must not exist: control.pb.go / control_grpc.pb.go"
             exit 1
           fi
+          has_generated=0
+          for file in gateway/control/v1/*.pb.go; do
+            if [ -f "$file" ]; then
+              has_generated=1
+              break
+            fi
+          done
+          if [ "$has_generated" -eq 0 ]; then
+            echo "::error::No generated .pb.go files found under gateway/control/v1 after make generate."
+            exit 1
+          fi
           status="$(git status --porcelain -- gateway/control/v1)"
           if [ -n "$status" ]; then
             echo "::error::Generated .pb.go files are out of date. Run 'make generate' locally and commit the generated files."
