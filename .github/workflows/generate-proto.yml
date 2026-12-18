@@ -9,11 +9,6 @@ on:
       - 'buf.yaml'
       - 'buf.gen.yaml'
   pull_request:
-    paths:
-      - '**.proto'
-      - 'Makefile'
-      - 'buf.yaml'
-      - 'buf.gen.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
